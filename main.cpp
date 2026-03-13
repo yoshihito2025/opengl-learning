@@ -1,28 +1,39 @@
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
 #include <iostream>
 
 int main()
 {
-  // シェーダー
+  // 頂点シェーダー
   const char *vertexShaderSource =
       "#version 330 core\n"
       "layout (location = 0) in vec3 aPos;\n"
+      "layout (location = 1) in vec3 aColor;\n"
+      "out vec3 ourColor;\n"
+      "uniform mat4 transform;\n"
       "void main() {\n"
-      "  gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+      "  gl_Position = transform * vec4(aPos, 1.0);\n"
+      "  ourColor = aColor;\n"
       "}\0";
+
+  // フラグメントシェーダー
   const char *fragmentShaderSource =
       "#version 330 core\n"
+      "in vec3 ourColor;\n"
       "out vec4 FragColor;\n"
       "void main() {\n"
-      "  FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
+      "  FragColor = vec4(ourColor, 1.0);\n"
       "}\n\0";
 
   // 頂点
   float vertices[] = {
-      -0.5f, -0.5f, 0.0f,
-      0.5f, -0.5f, 0.0f,
-      0.0f, 0.5f, 0.0f};
+      // vec3(位置XYZ), vec3（色RGB）
+      -0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
+      0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
+      0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 1.0f};
 
   // 初期化
   if (!glfwInit())
@@ -67,8 +78,13 @@ int main()
   glBindBuffer(GL_ARRAY_BUFFER, VBO);
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
+  // 位置属性（location = 0）
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)0);
   glEnableVertexAttribArray(0);
+
+  // 色属性（location = 1）
+  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)(3 * sizeof(float)));
+  glEnableVertexAttribArray(1);
 
   // メインループ
   while (!glfwWindowShouldClose(window))
@@ -78,6 +94,25 @@ int main()
 
     glUseProgram(shaderProgram);
     glBindVertexArray(VAO);
+
+    // 時間を取得
+    float timeValue = glfwGetTime();
+
+    // 行列を宣言
+    glm::mat4 trans = glm::mat4(1.0f);
+
+    /*
+    回転を加える
+    glm::rotate(元の行列, 回転角度, 回転の軸)
+    */
+    trans = glm::rotate(trans, timeValue, glm::vec3(0.0f, 0.0f, 1.0f));
+
+    // シェーダーの変数の場所を取得
+    unsigned int transformLoc = glGetUniformLocation(shaderProgram, "transform");
+
+    // 行列をシェーダーに転送
+    glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(trans));
+
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
     glfwSwapBuffers(window);
