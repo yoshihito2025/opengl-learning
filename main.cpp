@@ -7,15 +7,250 @@
 
 int main()
 {
+  // 頂点
+  float vertices[] = {
+      // vec3(位置XYZ), vec3（色RGB）
+      0.5f,
+      0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      0.5f,
+      0.0f,
+      1.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      0.5f,
+      0.0f,
+      0.0f,
+      1.0f,
+
+      -0.5f,
+      -0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+
+      0.5f,
+      0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      -0.5f,
+      0.0f,
+      1.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      -0.5f,
+      0.0f,
+      0.0f,
+      1.0f,
+
+      -0.5f,
+      -0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+
+      0.5f,
+      0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      0.5f,
+      0.5f,
+      -0.5f,
+      0.0f,
+      1.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      0.5f,
+      0.0f,
+      0.0f,
+      1.0f,
+
+      0.5f,
+      -0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      0.5f,
+      0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+
+      -0.5f,
+      0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      -0.5f,
+      0.0f,
+      1.0f,
+      0.0f,
+      -0.5f,
+      -0.5f,
+      0.5f,
+      0.0f,
+      0.0f,
+      1.0f,
+
+      -0.5f,
+      -0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      -0.5f,
+      -0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+
+      0.5f,
+      0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      0.5f,
+      0.5f,
+      -0.5f,
+      0.0f,
+      1.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      0.5f,
+      0.0f,
+      0.0f,
+      1.0f,
+
+      -0.5f,
+      0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      0.5f,
+      0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      -0.5f,
+      0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+
+      0.5f,
+      -0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      -0.5f,
+      0.0f,
+      1.0f,
+      0.0f,
+      -0.5f,
+      -0.5f,
+      0.5f,
+      0.0f,
+      0.0f,
+      1.0f,
+
+      -0.5f,
+      -0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      0.5f,
+      -0.5f,
+      -0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+      -0.5f,
+      -0.5f,
+      0.5f,
+      1.0f,
+      0.0f,
+      0.0f,
+  };
+
   // 頂点シェーダー
   const char *vertexShaderSource =
       "#version 330 core\n"
       "layout (location = 0) in vec3 aPos;\n"
       "layout (location = 1) in vec3 aColor;\n"
       "out vec3 ourColor;\n"
-      "uniform mat4 transform;\n"
+      "uniform mat4 model;\n"
+      "uniform mat4 view;\n"
+      "uniform mat4 projection;\n"
       "void main() {\n"
-      "  gl_Position = transform * vec4(aPos, 1.0);\n"
+      // 投影 * ビュー * モデル * 頂点
+      "  gl_Position = projection * view * model * vec4(aPos, 1.0);\n"
       "  ourColor = aColor;\n"
       "}\0";
 
@@ -27,13 +262,6 @@ int main()
       "void main() {\n"
       "  FragColor = vec4(ourColor, 1.0);\n"
       "}\n\0";
-
-  // 頂点
-  float vertices[] = {
-      // vec3(位置XYZ), vec3（色RGB）
-      -0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
-      0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
-      0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 1.0f};
 
   // 初期化
   if (!glfwInit())
@@ -69,6 +297,9 @@ int main()
   glDeleteShader(vertexShader);
   glDeleteShader(fragmentShader);
 
+  // Zバッファの有効化
+  glEnable(GL_DEPTH_TEST);
+
   // バッファの設定
   unsigned int VBO, VAO;
   glGenVertexArrays(1, &VAO);
@@ -90,30 +321,25 @@ int main()
   while (!glfwWindowShouldClose(window))
   {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glUseProgram(shaderProgram);
     glBindVertexArray(VAO);
 
-    // 時間を取得
-    float timeValue = glfwGetTime();
-
     // 行列を宣言
-    glm::mat4 trans = glm::mat4(1.0f);
-
-    /*
-    回転を加える
-    glm::rotate(元の行列, 回転角度, 回転の軸)
-    */
-    trans = glm::rotate(trans, timeValue, glm::vec3(0.0f, 0.0f, 1.0f));
-
-    // シェーダーの変数の場所を取得
-    unsigned int transformLoc = glGetUniformLocation(shaderProgram, "transform");
+    // 物体の位置や向き
+    glm::mat4 model = glm::rotate(glm::mat4(1.0f), (float)glfwGetTime(), glm::vec3(0.5f, 1.0f, 0.0f));
+    // カメラの位置や向き
+    glm::mat4 view = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -3.0f));
+    // 透視投影
+    glm::mat4 projection = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
 
     // 行列をシェーダーに転送
-    glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(trans));
+    glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
+    glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "view"), 1, GL_FALSE, glm::value_ptr(view));
+    glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
 
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glDrawArrays(GL_TRIANGLES, 0, 36);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
